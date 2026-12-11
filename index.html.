@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>SAVIO — Умные покупки</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ padding-bottom:90px
+}
+header{padding:25px 20px 15px}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}
+.logo span{color:#a3e635}
+.sub{color:#94a3b8;font-size:13px;margin-top:5px}
+main{padding:15px 20px}
+h1{font-size:27px;margin:10px 0}
+.muted{color:#94a3b8}
+.search{
+ width:100%;padding:16px;border-radius:14px;
+ background:#202d40;border:1px solid #334155;
+ color:white;font-size:16px;outline:none;margin:15px 0
+}
+.card{
+ background:#1c293b;border:1px solid #334155;
+ border-radius:18px;padding:17px;margin:13px 0
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price{font-size:22px;font-weight:800;color:#a3e635}
+.btn{
+ background:#a3e635;color:#17200c;border:0;
+ border-radius:12px;padding:13px;font-weight:800;
+ font-size:15px;cursor:pointer
+}
+.smallbtn{
+ background:#334155;color:white;border:0;
+ padding:10px;border-radius:10px;cursor:pointer
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#172335;border-top:1px solid #334155;
+ display:flex;justify-content:space-around;padding:12px 3px;
+ padding-bottom:calc(12px + env(safe-area-inset-bottom))
+}
+nav button{
+ background:none;border:0;color:#94a3b8;
+ font-size:12px;cursor:pointer
+}
+nav button.active{color:#a3e635}
+nav span{display:block;font-size:22px;margin-bottom:4px}
+section{display:none}
+section.active{display:block}
+input[type=number]{
+ background:#202d40;color:white;border:1px solid #334155;
+ padding:13px;border-radius:10px;width:100%;font-size:16px
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">SAV<span>IO</span></div>
+ <div class="sub">Твой умный помощник для покупок</div>
+</header>
+
+<main>
+<section id="home" class="active">
+ <h1>Покупай выгоднее.</h1>
+ <p class="muted">Найди нужный товар и сохрани его.</p>
+ <input class="search" id="search" placeholder="🔍 Поиск товаров..." oninput="renderProducts()">
+ <h3>Популярные товары</h3>
+ <div id="products"></div>
+</section>
+
+<section id="favorites">
+ <h1>Избранное ❤️</h1>
+ <div id="favoriteList"></div>
+</section>
+
+<section id="budget">
+ <h1>Мой бюджет 💰</h1>
+ <div class="card">
+  <p class="muted">Мой бюджет (грн)</p>
+  <input type="number" id="budgetInput" placeholder="Например, 5000">
+  <br><br>
+  <button class="btn" onclick="saveBudget()">Сохранить бюджет</button>
+ </div>
+ <div class="card">
+  <p class="muted">Твой бюджет</p>
+  <div class="price" id="budgetValue">0 ₴</div>
+ </div>
+</section>
+
+<section id="profile">
+ <h1>Профиль 👤</h1>
+ <div class="card">
+  <div class="logo">SAV<span>IO</span></div>
+  <p class="muted">Версия 1.0</p>
+  <p>Умные покупки начинаются здесь.</p>
+ </div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="showTab('home',this)"><span>⌂</span>Главная</button>
+ <button onclick="showTab('favorites',this)"><span>♡</span>Избранное</button>
+ <button onclick="showTab('budget',this)"><span>₴</span>Бюджет</button>
+ <button onclick="showTab('profile',this)"><span>☻</span>Профиль</button>
+</nav>
+
+<script>
+const products=[
+ {id:1,name:"Наушники",price:1299,icon:"🎧"},
+ {id:2,name:"Смартфон",price:8999,icon:"📱"},
+ {id:3,name:"Умные часы",price:2199,icon:"⌚"},
+ {id:4,name:"Портативная колонка",price:1599,icon:"🔊"},
+ {id:5,name:"Клавиатура",price:899,icon:"⌨️"},
+ {id:6,name:"Мышка",price:499,icon:"🖱️"}
+];
+let favorites=JSON.parse(localStorage.getItem("savioFavorites")||"[]");
+
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <div class="card">
+  <div style="font-size:35px">${p.icon}</div>
+  <h3>${p.name}</h3>
+  <div class="price">${p.price.toLocaleString("uk-UA")} ₴</div>
+  <br><button class="btn" onclick="toggleFavorite(${p.id})">
+  ${favorites.includes(p.id)?"♥ В избранном":"♡ В избранное"}
+  </button>
+ </div>`).join("")||"<p class='muted'>Ничего не найдено</p>";
+}
+function toggleFavorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("savioFavorites",JSON.stringify(favorites));
+ renderProducts();renderFavorites();
+}
+function renderFavorites(){
+ const list=products.filter(p=>favorites.includes(p.id));
+ document.getElementById("favoriteList").innerHTML=list.map(p=>`
+ <div class="card">${p.icon} ${p.name}<br><br>
+ <b class="price">${p.price} ₴</b><br><br>
+ <button class="smallbtn" onclick="toggleFavorite(${p.id})">Удалить</button>
+ </div>`).join("")||"<p class='muted'>Пока здесь пусто.</p>";
+}
+function saveBudget(){
+ const value=Number(document.getElementById("budgetInput").value);
+ if(value<0||!Number.isFinite(value))return;
+ localStorage.setItem("savioBudget",value);
+ updateBudget();
+}
+function updateBudget(){
+ const value=Number(localStorage.getItem("savioBudget")||0);
+ document.getElementById("budgetValue").textContent=value.toLocaleString("uk-UA")+" ₴";
+ document.getElementById("budgetInput").value=value||"";
+}
+function showTab(id,button){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+renderProducts();
+renderFavorites();
+updateBudget();
+</script>
+</body>
+</html>
