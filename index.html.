@@ -1,1 +1,223 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>SAVIO — Умные покупки</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#101827;color:white;
+font-family:-apple-system,BlinkMacSystemFont,Arial;
+padding-bottom:90px
+}
+header{padding:25px 20px 15px}
+.logo{font-size:34px;font-weight:900;letter-spacing:2px}
+.logo span{color:#a3e635}
+.sub{color:#94a3b8;font-size:13px;margin-top:5px}
+main{padding:15px 20px}
+h1{font-size:27px;margin:10px 0}
+.muted{color:#94a3b8}
+.search{
+width:100%;padding:16px;border-radius:14px;
+background:#202d40;border:1px solid #334155;
+color:white;font-size:16px;outline:none;margin:15px 0
+}
+.card{
+background:#1c293b;border:1px solid #334155;
+border-radius:18px;padding:17px;margin:13px 0
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price{font-size:22px;font-weight:800;color:#a3e635}
+.btn{
+background:#a3e635;color:#17200c;border:0;
+border-radius:12px;padding:13px;font-weight:800;
+font-size:15px;cursor:pointer;width:100%;margin-top:10px
+}
+.secondary{background:#334155;color:white}
+input,select{
+background:#202d40;color:white;border:1px solid #475569;
+padding:14px;border-radius:12px;width:100%;font-size:16px
+}
+.product-icon{font-size:42px;margin-bottom:8px}
+.product-name{font-weight:700;font-size:16px;min-height:40px}
+nav{
+position:fixed;bottom:0;left:0;right:0;
+background:#111c2c;border-top:1px solid #334155;
+display:flex;justify-content:space-around;padding:12px 4px;
+}
+nav button{
+background:none;border:0;color:#94a3b8;
+font-size:12px;padding:5px;cursor:pointer
+}
+nav button.active{color:#a3e635}
+nav span{display:block;font-size:23px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+.empty{text-align:center;padding:35px 10px;color:#94a3b8}
+.tag{font-size:11px;color:#a3e635;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">SA<span>V</span>IO</div>
+<div class="sub">ПОКУПАЙ УМНЕЕ. ЭКОНОМЬ БОЛЬШЕ.</div>
+</header>
+
+<main>
+
+<section class="page active" id="home">
+<h1>Привет! 👋</h1>
+<p class="muted">Найди выгодные покупки вместе с SAVIO.</p>
+<input class="search" id="search" placeholder="🔎 Найти товар..." oninput="render()">
+<div class="card">
+<div class="muted">Твой бюджет</div>
+<div class="price" id="budgetHome">0 ₴</div>
+<div class="muted" id="remaining">Установи свой бюджет</div>
+<button class="btn" onclick="showPage('budget')">Мой бюджет</button>
+</div>
+<h1>Популярные товары</h1>
+<div class="grid" id="products"></div>
+</section>
+
+<section class="page" id="favorites">
+<h1>❤️ Избранное</h1>
+<p class="muted">Твои сохранённые товары.</p>
+<div id="favoriteList"></div>
+</section>
+
+<section class="page" id="budget">
+<h1>💰 Мой бюджет</h1>
+<div class="card">
+<p class="muted">Укажи сумму, которую планируешь потратить.</p>
+<input type="number" id="budgetInput" placeholder="Например, 5000">
+<button class="btn" onclick="saveBudget()">Сохранить бюджет</button>
+</div>
+<div class="card">
+<div class="muted">Твой бюджет</div>
+<div class="price" id="budgetTotal">0 ₴</div>
+<hr style="border-color:#334155">
+<div class="muted">Осталось</div>
+<h1 id="budgetLeft">0 ₴</h1>
+</div>
+</section>
+
+<section class="page" id="about">
+<h1>О SAVIO</h1>
+<div class="card">
+<div class="logo">SA<span>V</span>IO</div>
+<p>Умный помощник для выгодных покупок.</p>
+<p class="muted">Находи товары, сохраняй понравившиеся предложения и контролируй свои расходы.</p>
+<p class="tag">VERSION 1.0</p>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
+<button onclick="showPage('favorites',this)"><span>♡</span>Избранное</button>
+<button onclick="showPage('budget',this)"><span>₴</span>Бюджет</button>
+<button onclick="showPage('about',this)"><span>ⓘ</span>О нас</button>
+</nav>
+
+<script>
+const catalog=[
+{id:1,name:"iPhone 13",price:16999,icon:"📱",category:"Техника"},
+{id:2,name:"Наушники",price:899,icon:"🎧",category:"Техника"},
+{id:3,name:"Смарт-часы",price:1299,icon:"⌚",category:"Техника"},
+{id:4,name:"Кроссовки",price:1899,icon:"👟",category:"Одежда"},
+{id:5,name:"Рюкзак",price:799,icon:"🎒",category:"Аксессуары"},
+{id:6,name:"Портативная колонка",price:1499,icon:"🔊",category:"Техника"},
+{id:7,name:"Футболка",price:399,icon:"👕",category:"Одежда"},
+{id:8,name:"Игровая мышь",price:699,icon:"🖱️",category:"Техника"}
+];
+
+let favorites=JSON.parse(localStorage.getItem("savio_favorites")||"[]");
+let budget=Number(localStorage.getItem("savio_budget")||0);
+
+function money(n){
+return Number(n).toLocaleString("uk-UA")+" ₴";
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let items=catalog.filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById("products").innerHTML=items.map(p=>`
+<div class="card">
+<div class="product-icon">${p.icon}</div>
+<div class="tag">${p.category}</div>
+<div class="product-name">${p.name}</div>
+<div class="price">${money(p.price)}</div>
+<button class="btn" onclick="toggleFavorite(${p.id})">
+${favorites.includes(p.id)?"♥ Сохранено":"♡ В избранное"}
+</button>
+</div>`).join("")||'<div class="empty">Ничего не найдено</div>';
+renderFavorites();
+updateBudget();
+}
+
+function toggleFavorite(id){
+if(favorites.includes(id)){
+favorites=favorites.filter(x=>x!==id);
+}else{
+favorites.push(id);
+}
+localStorage.setItem("savio_favorites",JSON.stringify(favorites));
+render();
+}
+
+function renderFavorites(){
+let items=catalog.filter(p=>favorites.includes(p.id));
+document.getElementById("favoriteList").innerHTML=
+items.map(p=>`
+<div class="card">
+<div class="product-icon">${p.icon}</div>
+<b>${p.name}</b>
+<div class="price">${money(p.price)}</div>
+<button class="btn secondary" onclick="toggleFavorite(${p.id})">Удалить</button>
+</div>`).join("")||
+'<div class="empty">Пока нет избранных товаров ❤️</div>';
+}
+
+function saveBudget(){
+let value=Number(document.getElementById("budgetInput").value);
+if(!Number.isFinite(value)||value<0){
+alert("Введи корректную сумму");
+return;
+}
+budget=value;
+localStorage.setItem("savio_budget",budget);
+updateBudget();
+alert("Бюджет сохранён!");
+}
+
+function updateBudget(){
+let spent=catalog.filter(p=>favorites.includes(p.id))
+.reduce((sum,p)=>sum+p.price,0);
+let left=budget-spent;
+document.getElementById("budgetHome").textContent=money(budget);
+document.getElementById("remaining").textContent=
+budget?"Осталось: "+money(left):"Установи свой бюджет";
+document.getElementById("budgetTotal").textContent=money(budget);
+document.getElementById("budgetLeft").textContent=money(left);
+document.getElementById("budgetInput").value=budget||"";
+}
+
+function showPage(id,button){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+if(id==="favorites")renderFavorites();
+if(id==="budget")updateBudget();
+}
+
+render();
+</script>
+</body>
+</html>
+
